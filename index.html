@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<title>NailoNai</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffd21f">
+<meta name="claude:search" content="Registro de entrenamientos tipo Hyrox. Permite anotar ejercicios, peso, repeticiones, distancia, calorías y tiempos, guardar rutinas para repetirlas y crear ejercicios propios.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--tx:#17191c;--mu:#5d636b;--ln:#d6d9d3;--ac:#ffd21f;--on:#17191c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15171a;--card:#202328;--tx:#f1f2ee;--mu:#a3a9b1;--ln:#363b42;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15171a;--card:#202328;--tx:#f1f2ee;--mu:#a3a9b1;--ln:#363b42;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px Barlow,sans-serif}
+main{max-width:560px;margin:auto;padding:12px 14px 90px}
+h1,h2{font-family:'Barlow Condensed',sans-serif;margin:10px 0}h1{font-size:2rem;border-bottom:6px solid var(--ac)}
+label{display:block;color:var(--mu);font-size:.85rem}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:6px;background:var(--card);color:var(--tx);font:inherit}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.w{grid-column:1/-1}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;margin:10px 0}
+[hidden]{display:none!important}
+#tm.full{position:fixed;inset:0;z-index:20;overflow:auto;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+#tm.full>h2,#tm.full>p,#tm.full #son{display:none}#tm.full .c{border:0;background:none;padding:0}#tm.full .m{color:inherit}#tm.full .r{justify-content:center}#tm.full .r button{padding:16px 20px}
+#tm #fase{font-size:clamp(2.4rem,12vw,5rem);line-height:1.05}#sig{font-size:1.4rem}
+#tm.full[data-f=w]{background:#ffd21f;color:#17191c}#tm.full[data-f=d]{background:#123a5c;color:#fff}
+button{font:600 1rem Barlow,sans-serif;padding:11px 14px;border-radius:6px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+.p{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;padding:12px 2px;font-size:.9rem}nav .p{background:var(--ac)}
+small,.m{color:var(--mu)}#msg{min-height:1.2em}
+</style></head><body>
+<main><h1>NailoNai</h1><div id="msg" class="m" role="status">Cargando tus datos…</div><div id="v"></div>
+<section id="tm" hidden><h2>Temporizador</h2>
+<div id="cfg"><label>Rutina<select id="rt"></select></label><label>Tipo<select id="tt"><option>For time</option><option>AMRAP</option><option>EMOM</option></select></label>
+<div class="g" style="margin-top:8px"><label id="lr">Rondas<input id="tr" inputmode="numeric" value="10"></label><label id="lw"><span id="wt"></span><input id="tw"></label><label id="ld">Descanso (mm:ss)<input id="td" value="0:20"></label></div></div>
+<div class="c" style="text-align:center"><h2 id="fase">Listo</h2><div id="sig"></div><div id="reloj" style="font:700 min(26vw,8rem) 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums">0:00</div><div id="info" class="m"></div></div>
+<div class="r"><button class="p" id="go">Empezar</button><button class="p" id="nx" hidden>Siguiente ejercicio</button><button id="mas" hidden>+1 ronda</button><button id="fin" hidden>Terminar</button><button id="rs">Reiniciar</button><button id="usar" hidden>Pasar al registro</button><button id="son">Probar sonido</button></div>
+<p class="m">Deja la pantalla encendida y la app abierta, y sube el volumen multimedia.</p></section>
+<section id="ch" hidden><h2>Entrenador IA</h2><p class="m">Escribe qué quieres, copia el texto y pégalo en Gemini o Claude. Después pega aquí su respuesta. Revisa siempre pesos y cargas.</p>
+<label>1. Tu petición<textarea id="q" rows="4" placeholder="Ej.: EMOM de 20 minutos con remo y wall balls"></textarea></label>
+<div class="r"><button class="p" id="env">Copiar para la IA</button></div><p class="r"><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir Gemini</a> <a href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude</a></p>
+<textarea id="pr" rows="4" hidden aria-label="Texto para copiar"></textarea>
+<label>2. Respuesta de la IA<textarea id="resp" rows="5"></textarea></label><div class="r"><button class="p" id="leer">Leer respuesta</button></div><div id="log"></div></section></main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const MED=['metros','repeticiones','calorías','tiempo'];
+const BASE=[['SkiErg','metros'],['Empuje de trineo','metros'],['Arrastre de trineo','metros'],['Burpee con salto en largo','metros'],['Remo','metros'],['Paseo del granjero','metros'],['Zancadas con saco','metros'],['Wall balls','repeticiones'],['Carrera','metros'],['Assault bike','calorías'],['BikeErg','metros'],['Burpees','repeticiones'],['Sentadilla','repeticiones'],['Peso muerto','repeticiones'],['Thrusters','repeticiones'],['Kettlebell swing','repeticiones'],['Dominadas','repeticiones'],['Flexiones','repeticiones'],['Plancha','tiempo']];
+const SIM={id:'sim',tipo:'rutina',nombre:'Simulacro Hyrox',formato:'For time',modo:'Individual',bloques:[1000,50,50,80,1000,200,100,100].flatMap((n,i)=>[{ej:'Carrera',med:'metros',cant:1000},{ej:BASE[i][0],med:BASE[i][1],cant:n}])};
+let docs=[],col=null,tab='reg',ready=false,f;
+const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const vacio=()=>({tipo:'entreno',nombre:'',fecha:hoy(),formato:'For time',modo:'Individual',bloques:[]});
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+f=ls('borrador')||vacio();
+const msg=t=>$('#msg').textContent=t;
+const ejs=()=>[...BASE.map(b=>({nombre:b[0],med:b[1]})),...docs.filter(d=>d.tipo==='ejercicio')];
+async function save(d){if(!ready)return msg('Aún estoy cargando. Espera un momento.'),false;
+ try{if(col)await col.doc(d.id).set(d);else{const l=[...docs.filter(x=>x.id!==d.id),d];localStorage.setItem('datos',JSON.stringify(l));docs=l}return true}
+ catch(e){msg('No se ha podido guardar. Tu borrador sigue aquí; inténtalo de nuevo.');return false}}
+async function del(id){try{if(col)await col.doc(id).delete();else{docs=docs.filter(x=>x.id!==id);ls('datos',docs);render()}}catch(e){msg('No se ha podido borrar.')}}
+const opts=(l,s)=>l.map(o=>`<option ${o===s?'selected':''}>${esc(o)}</option>`).join('');
+const inp=(k,t,o=f,a='data-k',x='')=>`<label>${t}<input ${a}="${k}" value="${esc(o[k])}" ${x}></label>`;
+const num='inputmode="decimal"',tm='placeholder="mm:ss"';
+const sel=(k,t,l)=>`<label>${t}<select data-k="${k}">${opts(l,f[k])}</select></label>`;
+function reg(){const F=f.formato,pair=f.modo!=='Individual';
+ return `<h2>${f.id?'Editar':'Registrar'}</h2><div class="g"><div class="w">${inp('nombre','Nombre del entreno o rutina')}</div>
+ ${inp('fecha','Fecha','' ||f,'data-k','type="date"')}${sel('formato','Formato',['For time','AMRAP','EMOM','Intervalos','Series de fuerza','Libre'])}
+ ${sel('modo','Modalidad',['Individual','Parejas','Relevos'])}${sel('cat','Categoría',['Sin categoría','Open','Pro','Adaptado'])}
+ ${pair?inp('comp','Compañero/a o equipo'):''}
+ ${F==='AMRAP'?inp('cap','Duración (mm:ss)',f,'data-k',tm)+inp('rondas','Rondas completas',f,'data-k',num)+inp('extra','Reps extra',f,'data-k',num):''}
+ ${F==='For time'?inp('cap','Límite (time cap)',f,'data-k',tm)+inp('rondas','Rondas',f,'data-k',num):''}
+ ${F==='EMOM'||F==='Intervalos'?inp('trabajo','Trabajo por intervalo',f,'data-k',tm)+inp('desc','Descanso',f,'data-k',tm)+inp('rondas','Intervalos',f,'data-k',num):''}
+ ${inp('total','Tiempo total',f,'data-k','placeholder="h:mm:ss"')}${sel('rpe','Esfuerzo (1-10)',['-','1','2','3','4','5','6','7','8','9','10'])}</div>
+ <h2>Ejercicios</h2>${f.bloques.map((b,i)=>`<div class="c"><div class="g" data-i="${i}">
+ <label class="w">${i+1}. Ejercicio<select data-b="ej">${opts([...new Set([...ejs().map(e=>e.nombre),b.ej])],b.ej)}</select></label>
+ <label>Se mide en<select data-b="med">${opts(MED,b.med)}</select></label>
+ ${inp('cant',b.med==='tiempo'?'Duración (mm:ss)':'Cantidad de '+b.med,b,'data-b',b.med==='tiempo'?tm:num)}
+ ${inp('peso','Peso (kg)',b,'data-b',num)}${inp('series','Series',b,'data-b',num)}${inp('tiempo','Tiempo / parcial',b,'data-b',tm)}${inp('rest','Descanso después',b,'data-b',tm)}
+ ${pair?`<div class="w">${inp('mio','Mi parte (ej. 500 m o 50 reps)',b,'data-b')}</div>`:''}</div>
+ <div class="r" data-i="${i}"><button data-a="up" aria-label="Subir">↑</button><button data-a="down" aria-label="Bajar">↓</button><button data-a="dup">Duplicar</button><button data-a="quitar">Quitar</button></div></div>`).join('')||'<p class="m">Añade el primer ejercicio, o abre una rutina en la pestaña Rutinas.</p>'}
+ <button data-a="add">+ Añadir ejercicio</button>
+ <label style="margin-top:10px">Notas y sensaciones<textarea data-k="notas" rows="3">${esc(f.notas)}</textarea></label>
+ <div class="r"><button class="p" data-a="entreno">Guardar entreno</button><button data-a="rutina">Guardar como rutina</button><button data-a="limpiar">Vaciar</button></div>`}
+const card=d=>`<div class="c" data-id="${esc(d.id)}"><b>${esc(d.nombre||'Sin nombre')}</b><br><small>${esc([d.tipo==='entreno'?d.fecha:'',d.formato,d.modo,d.total].filter(Boolean).join(' · '))}</small>
+ <details><summary>Ver detalle</summary>${d.bloques.map(b=>`<div>${esc([b.ej,b.cant&&b.cant+' '+b.med,b.peso&&b.peso+' kg',b.series&&b.series+' series',b.tiempo,b.rest&&'desc. '+b.rest,b.mio&&'mi parte: '+b.mio].filter(Boolean).join(' · '))}</div>`).join('')}
+ <small>${esc([d.cat!=='Sin categoría'&&d.cat,d.comp,d.cap&&'duración/límite '+d.cap,d.rondas&&d.rondas+' rondas',d.extra&&'+'+d.extra+' reps',d.trabajo&&'trabajo '+d.trabajo,d.desc&&'descanso '+d.desc,d.rpe!=='-'&&d.rpe&&'esfuerzo '+d.rpe,d.notas].filter(Boolean).join(' · '))}</small></details>
+ <div class="r"><button class="p" data-a="repetir">Repetir</button>${d.id==='sim'?'':'<button data-a="editar">Editar</button><button data-a="borrar">Borrar</button>'}</div></div>`;
+const filtro=new Map(),grupo=n=>/^burpee/i.test(n)?'Burpees':n;
+const pasa=d=>{const h=new Set(d.bloques.map(b=>grupo(b.ej)));return[...filtro].every(([n,v])=>v===1?h.has(n):!h.has(n))};
+function chips(l){const n=[...new Set([...ejs().map(e=>e.nombre),...l.flatMap(d=>d.bloques.map(b=>b.ej))].map(grupo))];
+ return `<p class="m">Toca una vez para incluir (✓), dos para excluir (✕) y tres para quitar el filtro.</p><div class="r">${n.map(x=>{const v=filtro.get(x);return `<button data-a="filtro" data-n="${esc(x)}" class="${v===1?'p':''}" style="padding:7px 10px;font-size:.9rem${v===2?';background:#b3261e;color:#fff':''}">${v===1?'✓ ':v===2?'✕ ':''}${esc(x)}</button>`}).join('')}</div>${filtro.size?`<div class="r"><button data-a="sinfiltro">Quitar filtros (${l.filter(pasa).length} de ${l.length} rutinas)</button></div>`:''}`}
+function lista(t){const l=docs.filter(d=>d.tipo===t).sort((a,b)=>String(b.fecha||'').localeCompare(a.fecha||''));if(t==='rutina')l.push(SIM);
+ return `<h2>${t==='rutina'?'Mis rutinas':'Historial'}</h2>${t==='rutina'?chips(l):''}${(t==='rutina'?l.filter(pasa):l).map(card).join('')||(t==='rutina'?'<p class="m">Ninguna rutina cumple el filtro.</p>':'<p class="m">Todavía no hay entrenos. Guarda el primero desde Registrar.</p>')}`}
+function ej(){return `<h2>Mis ejercicios</h2><div class="g"><label class="w">Nombre<input id="en"></label><label class="w">Se mide en<select id="em">${opts(MED)}</select></label></div><button class="p" data-a="nuevo">Crear ejercicio</button>
+ ${docs.filter(d=>d.tipo==='ejercicio').map(e=>`<div class="c" data-id="${esc(e.id)}"><b>${esc(e.nombre)}</b> <small>${esc(e.med)}</small><div class="r"><button data-a="borrar">Borrar</button></div></div>`).join('')}
+ <p class="m">Ya incluidos: ${BASE.map(b=>b[0]).join(', ')}.</p><h2>Copia de seguridad</h2><div class="r"><button data-a="copia">Copiar mis datos</button><button data-a="bajar">Descargar archivo</button></div><label>Para restaurar, pega aquí la copia<textarea id="bk" rows="4"></textarea></label><div class="r"><button data-a="restaurar">Restaurar</button></div>`}
+function render(){$('#tm').hidden=tab!=='crono';if(tab==='crono'){const s=$('#rt'),v=s.value;s.innerHTML='<option value="">Sin rutina</option>'+[...docs.filter(d=>d.tipo==='rutina'),SIM].map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)}</option>`).join('');s.value=v;if(s.selectedIndex<0)s.value=''}$('#ch').hidden=tab!=='chat';$('#v').innerHTML=tab==='crono'||tab==='chat'?'':tab==='reg'?reg():tab==='ej'?ej():lista(tab);
+ $('#nav').innerHTML=[['reg','Registrar'],['rutina','Rutinas'],['entreno','Historial'],['ej','Ejercicios'],['crono','Crono'],['chat','IA']].map(([k,t])=>`<button data-t="${k}" class="${k===tab?'p':''}">${t}</button>`).join('')}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k,b=t.dataset.b;
+ if(k)f[k]=t.value;else if(b)f.bloques[t.closest('[data-i]').dataset.i][b]=t.value;else return;ls('borrador',f)});
+document.addEventListener('change',e=>{const t=e.target,b=t.dataset.b;
+ if(b==='ej'){const x=ejs().find(x=>x.nombre===t.value);if(x)f.bloques[t.closest('[data-i]').dataset.i].med=x.med}
+ if(b==='ej'||b==='med'||['formato','modo'].includes(t.dataset.k)){ls('borrador',f);render()}});
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.t){tab=t.dataset.t;msg('');render();scrollTo(0,0);return}
+ const a=t.dataset.a,i=+t.closest('[data-i]')?.dataset.i,id=t.closest('[data-id]')?.dataset.id,B=f.bloques;
+ if((a==='borrar'||a==='limpiar'||a==='repetir'&&f.bloques.length||a==='editar'&&f.bloques.length)&&!t.dataset.ok){t.dataset.ok=1;t.textContent=a==='borrar'?'Toca otra vez para borrar':'Toca otra vez (se vacía el borrador)';return}
+ if(a==='add'){const x=ejs()[0];B.push({ej:x.nombre,med:x.med})}
+ else if(a==='quitar')B.splice(i,1);
+ else if(a==='dup')B.splice(i+1,0,{...B[i]});
+ else if(a==='up'&&i)B.splice(i-1,2,B[i],B[i-1]);
+ else if(a==='down'&&i<B.length-1)B.splice(i,2,B[i+1],B[i]);
+ else if(a==='limpiar')f=vacio();
+ else if(a==='filtro'){const n=t.dataset.n,v=((filtro.get(n)||0)+1)%3;v?filtro.set(n,v):filtro.delete(n)}
+ else if(a==='sinfiltro')filtro.clear();
+ else if(a==='entreno'||a==='rutina'){if(!B.length)return msg('Añade al menos un ejercicio antes de guardar.');
+  const d=JSON.parse(JSON.stringify(f));d.id=f.tipo===a&&f.id?f.id:uid();d.tipo=a;d.nombre=d.nombre||(a==='rutina'?'Rutina ':'Entreno ')+d.fecha;
+  t.disabled=true;const ok=await save(d);t.disabled=false;if(!ok)return;
+  if(a==='entreno')f=vacio();ls('borrador',f);render();msg(a==='rutina'?'Rutina guardada.':'Entreno guardado en el historial.');return}
+ else if(a==='repetir'||a==='editar'){const d=JSON.parse(JSON.stringify(id==='sim'?SIM:docs.find(x=>x.id===id)));
+  if(a==='repetir'){delete d.id;d.tipo='entreno';d.fecha=hoy();['total','rondas','extra','notas','rpe'].forEach(k=>{if(!(k==='rondas'&&d.formato!=='AMRAP'))delete d[k]});d.bloques.forEach(b=>delete b.tiempo)}
+  f=d;tab='reg';scrollTo(0,0)}
+ else if(a==='borrar'){await del(id);return}
+ else if(a==='copia'){await copiar(JSON.stringify(docs),$('#bk'));return}
+ else if(a==='bajar'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(docs)],{type:'application/json'}));l.download='entrenos-'+hoy()+'.json';l.click();return}
+ else if(a==='restaurar'){let n=0;try{for(const d of JSON.parse($('#bk').value)){const ok=d&&/^[\w-]+$/.test(d.id)&&(d.tipo==='ejercicio'?d.nombre&&MED.includes(d.med):['rutina','entreno'].includes(d.tipo)&&Array.isArray(d.bloques));if(ok&&await save(d))n++}render();msg(n+' elementos restaurados.')}catch(e){msg('El texto no es una copia válida.')}return}
+ else if(a==='nuevo'){const n=$('#en').value.trim();if(!n)return msg('Escribe el nombre del ejercicio.');
+  if(ejs().some(x=>x.nombre.toLowerCase()===n.toLowerCase()))return msg('Ese ejercicio ya existe.');
+  if(await save({id:uid(),tipo:'ejercicio',nombre:n,med:$('#em').value})){render();msg('Ejercicio creado.')}return}
+ else return;
+ ls('borrador',f);render()});
+let T=null,ac,wl,res=null;
+const seg=s=>String(s).split(':').reduce((a,x)=>a*60+(parseFloat(x.replace(',','.'))||0),0);
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(hz=880,d=.18){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=hz;g.gain.value=.5;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+async function despierta(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function campos(){const t=$('#tt').value;$('#lr').hidden=$('#ld').hidden=t!=='EMOM';$('#wt').textContent=t==='EMOM'?'Ejercicio (mm:ss)':t==='AMRAP'?'Duración (mm:ss)':'Límite opcional (mm:ss)';$('#tw').value=t==='EMOM'?'0:40':t==='AMRAP'?'12:00':''}
+function reset(){if(T)clearInterval(T.id);T=null;res=null;try{wl&&wl.release()}catch(e){}$('#cfg').hidden=false;$('#tm').classList.remove('full');delete $('#tm').dataset.f;$('#sig').textContent='';$('#nx').hidden=true;$('#rs').textContent='Reiniciar';$('#fase').textContent='Listo';$('#reloj').textContent='0:00';$('#info').textContent='';$('#go').textContent='Empezar';$('#go').hidden=false;$('#mas').hidden=$('#fin').hidden=$('#usar').hidden=true}
+function fase(n,dur){T.fase=n;T.dur=dur;T.t0=Date.now();T.ult=null;$('#fase').textContent=n}
+const rutinas=()=>[...docs.filter(d=>d.tipo==='rutina'),SIM];
+const det=b=>[b.cant&&b.cant+' '+b.med,b.peso&&b.peso+' kg',b.series&&b.series+' series',b.mio&&'mi parte: '+b.mio].filter(Boolean).join(' · ');
+function pinta(){const B=T.R?T.R.bloques:[],em=T.tipo==='EMOM',j=em?T.i-1:T.k,b=B.length?B[j%B.length]:null;let t,s='';
+ if(T.fase==='Prepárate'){t=T.fase;s=b?'Empiezas con '+b.ej+' '+det(b):''}
+ else if(T.fase==='Descanso'){t='Descanso';const n=B.length&&B[T.i%B.length];s=n?'Después: '+n.ej+' '+det(n):''}
+ else{t=b?b.ej:'Ejercicio';s=b?det(b):''}
+ $('#fase').textContent=t;$('#sig').textContent=s;$('#tm').dataset.f=T.fase==='Ejercicio'?'w':'d'}
+$('#nx').onclick=()=>{if(!T||T.pausa||T.fase!=='Ejercicio')return;const el=(Date.now()-T.t0)/1000,len=T.R.bloques.length;T.parc[T.k]=mmss(el-T.last);T.last=el;T.k++;
+ if(T.tipo==='For time'&&T.k>=len)return fin(el);if(T.tipo==='AMRAP'&&T.k%len===0)T.n++;tick()};
+function fin(el){clearInterval(T.id);const t=T.tipo;res={formato:t};
+ if(T.R)Object.assign(res,{nombre:T.R.nombre,modo:T.R.modo,bloques:T.R.bloques.map((b,j)=>({...b,tiempo:t==='For time'?T.parc[j]||'':''}))});
+ $('#nx').hidden=true;$('#sig').textContent=t==='For time'?T.parc.map((p,j)=>T.R.bloques[j].ej+' '+p).join(' · '):'';delete $('#tm').dataset.f;
+ if(t==='For time'){res.total=mmss(el);res.cap=T.w?mmss(T.w):''}
+ if(t==='AMRAP'){res.total=res.cap=mmss(el);res.rondas=String(T.n)}
+ if(t==='EMOM'){res.trabajo=mmss(T.w);res.desc=mmss(T.d);res.rondas=String(el===undefined?T.r:T.i);res.total=mmss(el===undefined?T.r*T.w+(T.r-1)*T.d:(T.i-1)*(T.w+T.d)+(T.fase==='Descanso'?T.w:0)+el)}
+ beep(1320,1);$('#fase').textContent='Terminado';$('#go').hidden=true;$('#mas').hidden=$('#fin').hidden=true;$('#usar').hidden=false;T=null;try{wl&&wl.release()}catch(e){}}
+function tick(){if(!T||T.pausa)return;const el=(Date.now()-T.t0)/1000,q=T.dur?Math.max(0,T.dur-el):null,prep=T.fase==='Prepárate';
+ $('#reloj').textContent=mmss(q===null?el:Math.ceil(q));
+ pinta();$('#info').textContent=T.tipo==='EMOM'?'Ronda '+T.i+' de '+T.r:T.tipo==='AMRAP'?'Rondas completadas: '+T.n:T.w?'Límite '+mmss(T.w):'';
+ if(q===null)return;const s=Math.ceil(q);if(s<=5&&s>0&&s!==T.ult){T.ult=s;beep()}
+ if(q>0)return;
+ if(prep){beep(1320,.6);fase('Ejercicio',T.tipo==='For time'?T.w:T.w);$('#fin').hidden=false;$('#mas').hidden=T.tipo!=='AMRAP'||!!T.R;$('#nx').hidden=!T.R||T.tipo==='EMOM';return}
+ if(T.tipo!=='EMOM')return fin(T.dur);
+ if(T.fase==='Ejercicio'){if(T.i>=T.r)return fin();beep(1320,.6);if(T.d)return fase('Descanso',T.d)}else beep(1320,.6);
+ T.i++;fase('Ejercicio',T.w)}
+$('#tt').onchange=()=>{campos();reset()};
+$('#go').onclick=()=>{audio();if(!T){const tipo=$('#tt').value,w=Math.round(seg($('#tw').value)),d=Math.round(seg($('#td').value)),r=parseInt($('#tr').value)||0;
+  if(tipo!=='For time'&&!w||tipo==='EMOM'&&r<1){$('#info').textContent='Indica el tiempo y las rondas.';return}
+  reset();const R=rutinas().find(x=>x.id===$('#rt').value);T={tipo,w,d,r,i:1,n:0,k:0,last:0,parc:[],R:R&&R.bloques.length?R:null};$('#cfg').hidden=true;$('#tm').classList.add('full');$('#rs').textContent='Salir';fase('Prepárate',5);T.id=setInterval(tick,100);$('#go').textContent='Pausa';despierta();tick()}
+ else if(T.pausa){T.t0+=Date.now()-T.pausa;T.pausa=0;$('#go').textContent='Pausa';despierta()}else{T.pausa=Date.now();$('#go').textContent='Seguir'}};
+$('#mas').onclick=()=>{if(T&&!T.pausa){T.n++;tick()}};
+$('#fin').onclick=()=>{if(T)fin(((T.pausa||Date.now())-T.t0)/1000+0)};
+$('#rs').onclick=e=>{const b=e.target;if(T&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para salir';setTimeout(()=>{delete b.dataset.ok;if(T)b.textContent='Salir'},3000);return}delete b.dataset.ok;reset()};
+const nr=e=>{const R=rutinas().find(x=>x.id===$('#rt').value);if(!R)return;
+ if(e&&e.target.id==='rt'&&['For time','AMRAP','EMOM'].includes(R.formato)){$('#tt').value=R.formato;campos()}
+ const t=$('#tt').value;if(t==='EMOM'){$('#tr').value=R.rondas||R.bloques.length;if(R.trabajo)$('#tw').value=R.trabajo;if(R.desc)$('#td').value=R.desc}else if(R.cap&&R.formato===t)$('#tw').value=R.cap};
+$('#rt').onchange=nr;$('#tt').addEventListener('change',nr);
+$('#son').onclick=()=>{audio();beep()};
+$('#usar').onclick=()=>{Object.assign(f,res);delete f.id;f.tipo='entreno';f.fecha=hoy();reset();ls('borrador',f);tab='reg';render();scrollTo(0,0)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T){audio();despierta()}});
+const INS=()=>`Eres un entrenador de Hyrox dentro de una app. Responde SOLO con un bloque de código que contenga este JSON: {"respuesta":"texto breve en español","rutina":null o {"nombre","formato":"For time|AMRAP|EMOM|Intervalos|Series de fuerza|Libre","modo":"Individual|Parejas|Relevos","rondas","cap","trabajo","desc","notas","bloques":[{"ej","med":"metros|repeticiones|calorías|tiempo","cant","peso","series","rest","mio"}]},"guardar":true o false}.
+Valores como texto; tiempos en mm:ss; peso solo el número en kg; omite lo que no aplique. cap es la duración del AMRAP o el límite del For time. En EMOM cada bloque es un intervalo y rondas es el total de intervalos. Con varias rondas en For time, repite los bloques en orden.
+"guardar" es true solo si el usuario te da un entreno ya definido para pasarlo a rutina: respétalo sin cambiar ejercicios, cantidades ni pesos. Si le falta algo imprescindible, pregunta y pon rutina null. Si generas uno, guardar false. Si menciona dolor o lesión, aconseja consultar a un profesional.
+Usa estos nombres cuando correspondan: ${ejs().map(e=>e.nombre).join(', ')}.`;
+function burbuja(t,yo){const d=document.createElement('div');d.className='c';d.style.whiteSpace='pre-wrap';if(yo)d.style.borderColor='var(--ac)';d.textContent=t;$('#log').append(d);return d}
+const limpia=r=>{const S=v=>v==null?'':String(v),o={};['nombre','formato','modo','rondas','cap','trabajo','desc','notas'].forEach(k=>o[k]=S(r[k]));o.modo=o.modo||'Individual';
+ o.bloques=(Array.isArray(r.bloques)?r.bloques:[]).map(b=>{const x={};['ej','med','cant','peso','series','rest','mio'].forEach(k=>x[k]=S(b&&b[k]));if(!MED.includes(x.med))x.med='repeticiones';return x}).filter(b=>b.ej);return o};
+async function guardaIA(r,btn){btn.disabled=true;const ok=await save({...r,id:uid(),tipo:'rutina',fecha:hoy(),cat:'Sin categoría'});
+ btn.textContent=ok?'Guardada en Rutinas':'No se ha guardado. Reintentar';btn.disabled=ok}
+async function copiar(t,caja){try{await navigator.clipboard.writeText(t);caja.hidden=true;msg('Copiado.')}catch(e){caja.hidden=false;caja.value=t;caja.select();msg('Mantén pulsado el texto y cópialo.')}}
+$('#env').onclick=()=>{const q=$('#q').value.trim();if(!q)return msg('Escribe primero tu petición.');copiar(INS()+'\n\nMensaje: '+q,$('#pr'))};
+$('#leer').onclick=async()=>{const t=$('#resp').value;$('#log').textContent='';
+ try{const x=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(x.respuesta)burbuja(String(x.respuesta));
+  const r=x.rutina&&limpia(x.rutina);
+  if(r&&r.bloques.length){const c=burbuja([r.nombre,r.formato,...r.bloques.map(k=>'• '+k.ej+' — '+det(k)),r.notas].filter(Boolean).join('\n'));
+   const g=document.createElement('button');g.className='p';g.textContent='Guardar rutina';g.style.display='block';g.onclick=()=>guardaIA(r,g);c.append(g)}
+ }catch(e){burbuja('No reconozco la respuesta. Copia el bloque de código completo y vuelve a pegarlo.')}};
+campos();
+render();
+(async()=>{try{const c=window.claude,db=c&&await c.use('db'),u=c&&await c.use('user');
+ if(db&&u){col=db.collection('data/users/'+await u.id());
+  col.onSnapshot(s=>{docs=s.docs.map(x=>JSON.parse(JSON.stringify(x.data())));if(!ready){ready=true;msg('')}if(tab!=='reg')render();else if(!document.activeElement.matches('input,select,textarea'))render()},()=>msg('No se pueden leer tus datos. Recarga la página.'))}
+ else{docs=ls('datos')||[];ready=true;msg('Los datos se guardan solo en este navegador.');render()}
+}catch(e){msg('No se pueden cargar tus datos. Recarga la página.')}})();
+</script><script>if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
