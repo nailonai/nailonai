@@ -2,7 +2,7 @@
 <html lang="es"><head>
 <meta charset="utf-8">
 <title>NailoNai</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffd21f">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111316">
 <meta name="claude:search" content="Registro de entrenamientos tipo Hyrox. Permite anotar ejercicios, peso, repeticiones, distancia, calorías y tiempos, guardar rutinas para repetirlas y crear ejercicios propios.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -29,6 +29,14 @@ button{font:600 1rem Barlow,sans-serif;padding:11px 14px;border-radius:6px;borde
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 nav button{flex:1;border:0;padding:12px 2px;font-size:.9rem}nav .p{background:var(--ac)}
 small,.m{color:var(--mu)}#msg{min-height:1.2em}
+/* diseño A */
+:root,:root:not([data-theme=light]),:root[data-theme=dark]{--bg:#111316;--card:#1d2025;--tx:#f4f4f0;--mu:#a7adb5;--ln:#3a3f47;--ac:#ffd21f;--on:#17191c;color-scheme:dark;background:#111316}
+h1{border:0}
+#nav{left:0;right:0;bottom:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));justify-content:center;background:none;border:0;pointer-events:none}
+#nav button{flex:none;pointer-events:auto;min-width:160px;background:var(--card);border:2px solid var(--ac)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 20px}
+.tiles button{height:104px;border:2px solid var(--ac);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:14px;font-size:1.1rem}
+.tiles span{width:30px;height:30px;border-radius:6px;background:var(--ac)}
 </style></head><body>
 <main><h1>NailoNai</h1><div id="msg" class="m" role="status">Cargando tus datos…</div><div id="v"></div>
 <section id="tm" hidden><h2>Temporizador</h2>
@@ -49,7 +57,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const MED=['metros','repeticiones','calorías','tiempo'];
 const BASE=[['SkiErg','metros'],['Empuje de trineo','metros'],['Arrastre de trineo','metros'],['Burpee con salto en largo','metros'],['Remo','metros'],['Paseo del granjero','metros'],['Zancadas con saco','metros'],['Wall balls','repeticiones'],['Carrera','metros'],['Assault bike','calorías'],['BikeErg','metros'],['Burpees','repeticiones'],['Sentadilla','repeticiones'],['Peso muerto','repeticiones'],['Thrusters','repeticiones'],['Kettlebell swing','repeticiones'],['Dominadas','repeticiones'],['Flexiones','repeticiones'],['Plancha','tiempo']];
 const SIM={id:'sim',tipo:'rutina',nombre:'Simulacro Hyrox',formato:'For time',modo:'Individual',bloques:[1000,50,50,80,1000,200,100,100].flatMap((n,i)=>[{ej:'Carrera',med:'metros',cant:1000},{ej:BASE[i][0],med:BASE[i][1],cant:n}])};
-let docs=[],col=null,tab='reg',ready=false,f;
+let docs=[],col=null,tab='inicio',ready=false,f;
 const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const vacio=()=>({tipo:'entreno',nombre:'',fecha:hoy(),formato:'For time',modo:'Individual',bloques:[]});
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
@@ -96,8 +104,10 @@ function lista(t){const l=docs.filter(d=>d.tipo===t).sort((a,b)=>String(b.fecha|
 function ej(){return `<h2>Mis ejercicios</h2><div class="g"><label class="w">Nombre<input id="en"></label><label class="w">Se mide en<select id="em">${opts(MED)}</select></label></div><button class="p" data-a="nuevo">Crear ejercicio</button>
  ${docs.filter(d=>d.tipo==='ejercicio').map(e=>`<div class="c" data-id="${esc(e.id)}"><b>${esc(e.nombre)}</b> <small>${esc(e.med)}</small><div class="r"><button data-a="borrar">Borrar</button></div></div>`).join('')}
  <p class="m">Ya incluidos: ${BASE.map(b=>b[0]).join(', ')}.</p><h2>Copia de seguridad</h2><div class="r"><button data-a="copia">Copiar mis datos</button><button data-a="bajar">Descargar archivo</button></div><label>Para restaurar, pega aquí la copia<textarea id="bk" rows="4"></textarea></label><div class="r"><button data-a="restaurar">Restaurar</button></div>`}
-function render(){$('#tm').hidden=tab!=='crono';if(tab==='crono'){const s=$('#rt'),v=s.value;s.innerHTML='<option value="">Sin rutina</option>'+[...docs.filter(d=>d.tipo==='rutina'),SIM].map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)}</option>`).join('');s.value=v;if(s.selectedIndex<0)s.value=''}$('#ch').hidden=tab!=='chat';$('#v').innerHTML=tab==='crono'||tab==='chat'?'':tab==='reg'?reg():tab==='ej'?ej():lista(tab);
- $('#nav').innerHTML=[['reg','Registrar'],['rutina','Rutinas'],['entreno','Historial'],['ej','Ejercicios'],['crono','Crono'],['chat','IA']].map(([k,t])=>`<button data-t="${k}" class="${k===tab?'p':''}">${t}</button>`).join('')}
+function inicio(){const l=docs.filter(d=>d.tipo==='rutina').slice(0,3);
+ return `<div class="tiles">${[['reg','Registrar'],['rutina','Rutinas'],['crono','Crono'],['entreno','Historial'],['chat','Entrenador IA'],['ej','Ejercicios']].map(([k,t])=>`<button data-t="${k}"><span></span>${t}</button>`).join('')}</div><h2>Tus rutinas</h2>${(l.length?l:[SIM]).map(card).join('')}`}
+function render(){$('#tm').hidden=tab!=='crono';if(tab==='crono'){const s=$('#rt'),v=s.value;s.innerHTML='<option value="">Sin rutina</option>'+[...docs.filter(d=>d.tipo==='rutina'),SIM].map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)}</option>`).join('');s.value=v;if(s.selectedIndex<0)s.value=''}$('#ch').hidden=tab!=='chat';$('#v').innerHTML=tab==='crono'||tab==='chat'?'':tab==='inicio'?inicio():tab==='reg'?reg():tab==='ej'?ej():lista(tab);
+ $('#nav').innerHTML='<button data-t="inicio">Inicio</button>'}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k,b=t.dataset.b;
  if(k)f[k]=t.value;else if(b)f.bloques[t.closest('[data-i]').dataset.i][b]=t.value;else return;ls('borrador',f)});
 document.addEventListener('change',e=>{const t=e.target,b=t.dataset.b;
