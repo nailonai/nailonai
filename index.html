@@ -39,11 +39,16 @@ h1{border:0}
 .tiles span{width:30px;height:30px;border-radius:6px;background:var(--ac)}
 .tiles span{display:flex;align-items:center;justify-content:center;width:36px;height:36px}
 #av{position:fixed;left:16px;right:16px;bottom:80px;z-index:30;background:#f4f4f0;color:#17191c;border-radius:6px;padding:14px;text-align:center}
+#cab{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#cab #nav{position:static;width:auto;padding:0;background:none;border:0}
+#cab #nav button{min-width:0;padding:8px 14px}
+#dlg{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}
+#dlg .c{width:100%;max-width:360px}
 </style></head><body>
-<main><h1>NailoNai</h1><div id="msg" class="m" role="status">Cargando tus datos…</div><div id="v"></div>
+<main><div id="cab"><h1>NailoNai</h1><nav id="nav"></nav></div><div id="msg" class="m" role="status">Cargando tus datos…</div><div id="v"></div>
 <section id="tm" hidden><h2>Temporizador</h2>
-<div id="cfg"><label>Rutina<select id="rt"></select></label><label>Tipo<select id="tt"><option>For time</option><option>AMRAP</option><option>EMOM</option></select></label>
-<div class="g" style="margin-top:8px"><label id="lr">Rondas<input id="tr" inputmode="numeric" value="10"></label><label id="lw"><span id="wt"></span><input id="tw"></label><label id="ld">Descanso (mm:ss)<input id="td" value="0:20"></label></div></div>
+<div id="cfg"><label>Tipo<select id="tt"><option>For time</option><option>AMRAP</option><option>EMOM</option></select></label>
+<div class="g" style="margin-top:8px"><label id="lr">Rondas<input id="tr" inputmode="numeric" value="10"></label><label id="lw"><span id="wt"></span><input id="tw"></label><label id="ld">Descanso (mm:ss)<input id="td" value="0:20"></label></div><div id="lst"></div><button id="add">+ Añadir ejercicio</button><div id="vu" class="r" style="align-items:center">Vueltas <button id="vm" aria-label="Menos vueltas">−</button><b id="vn">1</b><button id="vp" aria-label="Más vueltas">+</button></div></div>
 <div class="c" style="text-align:center"><h2 id="fase">Listo</h2><div id="sig"></div><div id="reloj" style="font:700 min(26vw,8rem) 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums">0:00</div><div id="info" class="m"></div></div>
 <div class="r"><button class="p" id="go">Empezar</button><button class="p" id="nx" hidden>Siguiente ejercicio</button><button id="mas" hidden>+1 ronda</button><button id="fin" hidden>Terminar</button><button id="rs">Reiniciar</button><button id="usar" hidden>Pasar al registro</button><button id="son">Probar sonido</button></div>
 <p class="m">Deja la pantalla encendida y la app abierta, y sube el volumen multimedia.</p></section>
@@ -52,18 +57,18 @@ h1{border:0}
 <div class="r"><button class="p" id="env">Copiar para la IA</button></div><p class="r"><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir Gemini</a> <a href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude</a></p>
 <textarea id="pr" rows="4" hidden aria-label="Texto para copiar"></textarea>
 <label>2. Respuesta de la IA<textarea id="resp" rows="5"></textarea></label><div class="r"><button class="p" id="leer">Leer respuesta</button></div><div id="log"></div></section></main>
-<nav id="nav"></nav>
+
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const MED=['metros','repeticiones','calorías','tiempo'];
-const BASE=[['SkiErg','metros'],['Empuje de trineo','metros'],['Arrastre de trineo','metros'],['Burpee con salto en largo','metros'],['Remo','metros'],['Paseo del granjero','metros'],['Zancadas con saco','metros'],['Wall balls','repeticiones'],['Carrera','metros'],['Assault bike','calorías'],['BikeErg','metros'],['Burpees','repeticiones'],['Sentadilla','repeticiones'],['Peso muerto','repeticiones'],['Thrusters','repeticiones'],['Kettlebell swing','repeticiones'],['Dominadas','repeticiones'],['Flexiones','repeticiones'],['Plancha','tiempo']];
+const BASE=[['SkiErg','metros'],['Empuje de trineo','metros'],['Arrastre de trineo','metros'],['Burpee con salto en largo','metros'],['Remo','metros'],['Paseo del granjero','metros'],['Zancadas con saco','metros'],['Wall balls','repeticiones'],['Carrera','metros'],['Assault bike','calorías'],['BikeErg','metros'],['Burpees','repeticiones'],['Sentadilla','repeticiones'],['Peso muerto','repeticiones'],['Thrusters','repeticiones'],['Kettlebell swing','repeticiones'],['Dominadas','repeticiones'],['Flexiones','repeticiones'],['Plancha','tiempo'],['Sit-ups','repeticiones'],['Box jumps','repeticiones'],['Box step-ups','repeticiones'],['Devil press','repeticiones'],['Push press','repeticiones'],['Push jerk','repeticiones'],['Strict press','repeticiones'],['Clean','repeticiones'],['Power clean','repeticiones'],['Clean & jerk','repeticiones'],['Snatch','repeticiones'],['Power snatch','repeticiones'],['DB snatch','repeticiones'],['Front squat','repeticiones'],['Overhead squat','repeticiones'],['Goblet squat','repeticiones'],['Air squat','repeticiones'],['Sumo high pull','repeticiones'],['Man makers','repeticiones'],['Toes to bar','repeticiones'],['Knees to elbows','repeticiones'],['Muscle-ups','repeticiones'],['Ring dips','repeticiones'],['Handstand push-ups','repeticiones'],['Pistols','repeticiones'],['Double unders','repeticiones'],['Comba','repeticiones'],['Rope climb','repeticiones'],['Wall walks','repeticiones'],['V-ups','repeticiones'],['GHD sit-ups','repeticiones'],['Russian twists','repeticiones'],['Mountain climbers','repeticiones'],['Jumping jacks','repeticiones'],['Sandbag over shoulder','repeticiones'],['Slam ball','repeticiones'],['Handstand walk','metros'],['Zancadas overhead','metros']];
 const SIM={id:'sim',tipo:'rutina',nombre:'Simulacro Hyrox',formato:'For time',modo:'Individual',bloques:[1000,50,50,80,1000,200,100,100].flatMap((n,i)=>[{ej:'Carrera',med:'metros',cant:1000},{ej:BASE[i][0],med:BASE[i][1],cant:n}])};
 let docs=[],col=null,tab='inicio',ready=false,f;
 const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const vacio=()=>({tipo:'entreno',nombre:'',fecha:hoy(),formato:'For time',modo:'Individual',bloques:[]});
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-f=ls('borrador')||vacio();
+f=vacio();
 const msg=t=>$('#msg').textContent=t;
 const ejs=()=>[...BASE.map(b=>({nombre:b[0],med:b[1]})),...docs.filter(d=>d.tipo==='ejercicio')];
 async function save(d){if(!ready)return msg('Aún estoy cargando. Espera un momento.'),false;
@@ -84,7 +89,7 @@ function reg(){const F=f.formato,pair=f.modo!=='Individual';
  ${F==='EMOM'||F==='Intervalos'?inp('trabajo','Trabajo por intervalo',f,'data-k',tm)+inp('desc','Descanso',f,'data-k',tm)+inp('rondas','Intervalos',f,'data-k',num):''}
  ${inp('total','Tiempo total',f,'data-k','placeholder="h:mm:ss"')}${sel('rpe','Esfuerzo (1-10)',['-','1','2','3','4','5','6','7','8','9','10'])}</div>
  <h2>Ejercicios</h2>${f.bloques.map((b,i)=>`<div class="c"><div class="g" data-i="${i}">
- <label class="w">${i+1}. Ejercicio<select data-b="ej">${opts([...new Set([...ejs().map(e=>e.nombre),b.ej])],b.ej)}</select></label>
+ ${b.man?`<div class="w">${inp('ej',(i+1)+'. Nombre del ejercicio',b,'data-b','maxlength="60" placeholder="Solo para esta rutina"')}<div class="r"><button data-a="lista">Volver a la lista</button></div></div>`:`<label class="w">${i+1}. Ejercicio<select data-b="ej"><option value="__m">\u270e Añadir manualmente\u2026</option>${opts([...new Set([...ejs().map(e=>e.nombre),b.ej])],b.ej)}</select></label>`}
  <label>Se mide en<select data-b="med">${opts(MED,b.med)}</select></label>
  ${inp('cant',b.med==='tiempo'?'Duración (mm:ss)':'Cantidad de '+b.med,b,'data-b',b.med==='tiempo'?tm:num)}
  ${inp('peso','Peso (kg)',b,'data-b',num)}${inp('series','Series',b,'data-b',num)}${inp('tiempo','Tiempo / parcial',b,'data-b',tm)}${inp('rest','Descanso después',b,'data-b',tm)}
@@ -92,7 +97,7 @@ function reg(){const F=f.formato,pair=f.modo!=='Individual';
  <div class="r" data-i="${i}"><button data-a="up" aria-label="Subir">↑</button><button data-a="down" aria-label="Bajar">↓</button><button data-a="dup">Duplicar</button><button data-a="quitar">Quitar</button></div></div>`).join('')||'<p class="m">Añade el primer ejercicio, o abre una rutina en la pestaña Rutinas.</p>'}
  <button data-a="add">+ Añadir ejercicio</button>
  <label style="margin-top:10px">Notas y sensaciones<textarea data-k="notas" rows="3">${esc(f.notas)}</textarea></label>
- <div class="r"><button class="p" data-a="rutina">Guardar como rutina</button><button data-a="limpiar">Vaciar</button></div>`}
+ <div class="r"><button class="p" data-a="rutina">${f.id&&f.tipo==='rutina'?'Guardar cambios':'Guardar como rutina'}</button><button data-a="limpiar">Vaciar</button></div>`}
 const card=d=>`<div class="c" data-id="${esc(d.id)}"><b>${esc(d.nombre||'Sin nombre')}</b><br><small>${esc([d.tipo==='entreno'?d.fecha:'',d.formato,d.modo,d.total].filter(Boolean).join(' · '))}</small>
  <details><summary>Ver detalle</summary>${d.bloques.map(b=>`<div>${esc([b.ej,b.cant&&b.cant+' '+b.med,b.peso&&b.peso+' kg',b.series&&b.series+' series',b.tiempo,b.rest&&'desc. '+b.rest,b.mio&&'mi parte: '+b.mio].filter(Boolean).join(' · '))}</div>`).join('')}
  <small>${esc([d.cat!=='Sin categoría'&&d.cat,d.comp,d.cap&&'duración/límite '+d.cap,d.rondas&&d.rondas+' rondas',d.extra&&'+'+d.extra+' reps',d.trabajo&&'trabajo '+d.trabajo,d.desc&&'descanso '+d.desc,d.rpe!=='-'&&d.rpe&&'esfuerzo '+d.rpe,d.notas].filter(Boolean).join(' · '))}</small></details>
@@ -101,8 +106,13 @@ const filtro=new Map(),grupo=n=>/^burpee/i.test(n)?'Burpees':n;
 const pasa=d=>{const h=new Set(d.bloques.map(b=>grupo(b.ej)));return[...filtro].every(([n,v])=>v===1?h.has(n):!h.has(n))};
 function chips(l){const n=[...new Set([...ejs().map(e=>e.nombre),...l.flatMap(d=>d.bloques.map(b=>b.ej))].map(grupo))];
  return `<p class="m">Toca una vez para incluir (✓), dos para excluir (✕) y tres para quitar el filtro.</p><div class="r">${n.map(x=>{const v=filtro.get(x);return `<button data-a="filtro" data-n="${esc(x)}" class="${v===1?'p':''}" style="padding:7px 10px;font-size:.9rem${v===2?';background:#b3261e;color:#fff':''}">${v===1?'✓ ':v===2?'✕ ':''}${esc(x)}</button>`}).join('')}</div>${filtro.size?`<div class="r"><button data-a="sinfiltro">Quitar filtros (${l.filter(pasa).length} de ${l.length} rutinas)</button></div>`:''}`}
-function lista(t){const l=docs.filter(d=>d.tipo===t).sort((a,b)=>String(b.fecha||'').localeCompare(a.fecha||''));if(t==='rutina')l.push(SIM);
- return `<h2>${t==='rutina'?'Mis rutinas':'Historial'}</h2>${t==='rutina'?chips(l):''}${(t==='rutina'?l.filter(pasa):l).map(card).join('')||(t==='rutina'?'<p class="m">Ninguna rutina cumple el filtro.</p>':'<p class="m">Todavía no hay entrenos. Guarda el primero desde Registrar.</p>')}`}
+let abierto=false,marcadas=null;
+const misRutinas=()=>docs.filter(d=>d.tipo==='rutina').sort((a,b)=>String(b.fecha||'').localeCompare(a.fecha||''));
+const visibles=()=>misRutinas().filter(pasa);
+function lista(){const l=[...misRutinas(),SIM],v=l.filter(pasa);
+ if(marcadas){const m=visibles(),n=m.filter(d=>marcadas.has(d.id)).length;
+  return `<h2>Mis rutinas</h2><div class="r"><button data-a="marcar">Cancelar</button><button data-a="todas">Seleccionar todas</button>${n?`<button data-a="elimvarias" style="background:#b3261e;color:#fff">Eliminar (${n})</button>`:''}</div>${m.map(d=>`<label class="c" style="display:flex;gap:12px;align-items:center;color:var(--tx);font-size:1rem"><input type="checkbox" data-sel="${esc(d.id)}" ${marcadas.has(d.id)?'checked':''} style="width:22px;height:22px;flex:none;accent-color:#ffd21f">${esc(d.nombre||'Sin nombre')}</label>`).join('')||'<p class="m">No hay rutinas que puedas eliminar.</p>'}`}
+ return `<h2>Mis rutinas</h2><div class="r"><button data-a="verfiltro" class="${abierto||filtro.size?'p':''}">Filtrar${filtro.size?' ('+filtro.size+')':''} ${abierto?'\u25b2':'\u25bc'}</button><button data-a="marcar">Seleccionar</button></div>${abierto?chips(l):''}${v.map(card).join('')||'<p class="m">Ninguna rutina cumple el filtro.</p>'}`}
 function ej(){return `<h2>Mis ejercicios</h2><div class="g"><label class="w">Nombre<input id="en"></label><label class="w">Se mide en<select id="em">${opts(MED)}</select></label></div><button class="p" data-a="nuevo">Crear ejercicio</button>
  ${docs.filter(d=>d.tipo==='ejercicio').map(e=>`<div class="c" data-id="${esc(e.id)}"><b>${esc(e.nombre)}</b> <small>${esc(e.med)}</small><div class="r"><button data-a="borrar">Borrar</button></div></div>`).join('')}
  <p class="m">Ya incluidos: ${BASE.map(b=>b[0]).join(', ')}.</p><h2>Copia de seguridad</h2><div class="r"><button data-a="copia">Copiar mis datos</button><button data-a="bajar">Descargar archivo</button></div><label>Para restaurar, pega aquí la copia<textarea id="bk" rows="4"></textarea></label><div class="r"><button data-a="restaurar">Restaurar</button></div>`}
@@ -114,17 +124,20 @@ chat:svg('M10 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 15l1 2.5 2.500 1-2.500 1-1 2.500
 ej:svg('M2 12h2M20 12h2M7 12h10M4 8h3v8H4zM17 8h3v8h-3z')};
 function inicio(){const l=docs.filter(d=>d.tipo==='rutina').slice(0,3);
  return `<div class="tiles">${[['reg','Registrar'],['rutina','Rutinas'],['crono','Crono'],['chat','Entrenador IA'],['ej','Ejercicios']].map(([k,t])=>`<button data-t="${k}"><span>${ICO[k]}</span>${t}</button>`).join('')}</div><h2>Tus rutinas</h2>${(l.length?l:[SIM]).map(card).join('')}`}
-function render(){$('#tm').hidden=tab!=='crono';if(tab==='crono'){const s=$('#rt'),v=s.value;s.innerHTML='<option value="">Sin rutina</option>'+[...docs.filter(d=>d.tipo==='rutina'),SIM].map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)}</option>`).join('');s.value=v;if(s.selectedIndex<0)s.value=''}$('#ch').hidden=tab!=='chat';$('#v').innerHTML=tab==='crono'||tab==='chat'?'':tab==='inicio'?inicio():tab==='reg'?reg():tab==='ej'?ej():lista(tab);
- $('#nav').hidden=tab==='inicio';$('#nav').innerHTML='<button data-t="inicio">Inicio</button>'}
+function render(){$('#tm').hidden=tab!=='crono';if(tab==='crono'&&!T)pintaL();$('#ch').hidden=tab!=='chat';$('#v').innerHTML=tab==='crono'||tab==='chat'?'':tab==='inicio'?inicio():tab==='reg'?reg():tab==='ej'?ej():lista(tab);
+ $('#nav').hidden=tab==='inicio';$('#nav').innerHTML= '<button data-t="inicio" style="display:inline-flex;gap:8px;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="#ffd21f" aria-hidden="true"><path d="M12 3 22 12H19V21H5V12H2Z"/></svg>Home</button>'}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k,b=t.dataset.b;
  if(k)f[k]=t.value;else if(b)f.bloques[t.closest('[data-i]').dataset.i][b]=t.value;else return;ls('borrador',f)});
 document.addEventListener('change',e=>{const t=e.target,b=t.dataset.b;
- if(b==='ej'){const x=ejs().find(x=>x.nombre===t.value);if(x)f.bloques[t.closest('[data-i]').dataset.i].med=x.med}
+ if(t.dataset.sel&&marcadas){t.checked?marcadas.add(t.dataset.sel):marcadas.delete(t.dataset.sel);render();return}
+ if(b==='ej'&&t.tagName!=='SELECT')return;
+ if(b==='ej'&&t.value==='__m'){Object.assign(f.bloques[t.closest('[data-i]').dataset.i],{man:1,ej:''})}
+ else if(b==='ej'){const x=ejs().find(x=>x.nombre===t.value);if(x)f.bloques[t.closest('[data-i]').dataset.i].med=x.med}
  if(b==='ej'||b==='med'||['formato','modo'].includes(t.dataset.k)){ls('borrador',f);render()}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.t){ir(t.dataset.t);return}
  const a=t.dataset.a,i=+t.closest('[data-i]')?.dataset.i,id=t.closest('[data-id]')?.dataset.id,B=f.bloques;
- if((a==='borrar'||a==='limpiar'||a==='repetir'&&f.bloques.length||a==='editar'&&f.bloques.length)&&!t.dataset.ok){t.dataset.ok=1;t.textContent=a==='borrar'?'Toca otra vez para borrar':'Toca otra vez (se vacía el borrador)';return}
+ if((a==='elimvarias'||a==='borrar'||a==='limpiar'||a==='repetir'&&f.bloques.length||a==='editar'&&f.bloques.length)&&!t.dataset.ok){t.dataset.ok=1;t.textContent=a==='borrar'||a==='elimvarias'?'Toca otra vez para borrar':'Toca otra vez (se vacía el borrador)';return}
  if(a==='add'){const x=ejs()[0];B.push({ej:x.nombre,med:x.med})}
  else if(a==='quitar')B.splice(i,1);
  else if(a==='dup')B.splice(i+1,0,{...B[i]});
@@ -133,13 +146,18 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  else if(a==='limpiar')f=vacio();
  else if(a==='filtro'){const n=t.dataset.n,v=((filtro.get(n)||0)+1)%3;v?filtro.set(n,v):filtro.delete(n)}
  else if(a==='sinfiltro')filtro.clear();
- else if(a==='entreno'||a==='rutina'){if(!B.length)return msg('Añade al menos un ejercicio antes de guardar.');
+ else if(a==='lista'){const x=ejs()[0];Object.assign(B[i],{man:0,ej:x.nombre,med:x.med})}
+ else if(a==='verfiltro')abierto=!abierto;
+ else if(a==='marcar')marcadas=marcadas?null:new Set();
+ else if(a==='todas')visibles().forEach(d=>marcadas.add(d.id));
+ else if(a==='elimvarias'){const ids=visibles().filter(d=>marcadas.has(d.id)).map(d=>d.id);for(const x of ids)await del(x);marcadas=null;render();aviso(ids.length+' rutinas eliminadas',1);return}
+ else if(a==='entreno'||a==='rutina'){if(B.some(b=>!String(b.ej).trim()))return msg('Escribe el nombre de cada ejercicio.');if(!B.length)return msg('Añade al menos un ejercicio antes de guardar.');
   const d=JSON.parse(JSON.stringify(f));d.id=f.tipo===a&&f.id?f.id:uid();d.tipo=a;d.nombre=d.nombre||(a==='rutina'?'Rutina ':'Entreno ')+d.fecha;
   t.disabled=true;const ok=await save(d);t.disabled=false;if(!ok)return;
-  if(a==='entreno')f=vacio();ls('borrador',f);render();msg(a==='rutina'?'Rutina guardada.':'Entreno guardado en el historial.');return}
+  f=vacio();ls('borrador',f);filtro.clear();ir('rutina');aviso('\u2713 Rutina guardada con éxito',1);return}
  else if(a==='repetir'||a==='editar'){const d=JSON.parse(JSON.stringify(id==='sim'?SIM:docs.find(x=>x.id===id)));
   if(a==='repetir'){delete d.id;d.tipo='entreno';d.fecha=hoy();['total','rondas','extra','notas','rpe'].forEach(k=>{if(!(k==='rondas'&&d.formato!=='AMRAP'))delete d[k]});d.bloques.forEach(b=>delete b.tiempo)}
-  f=d;ir('reg')}
+  f=d;base=JSON.stringify(f);ir('reg')}
  else if(a==='borrar'){await del(id);return}
  else if(a==='copia'){await copiar(JSON.stringify(docs),$('#bk'));return}
  else if(a==='bajar'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(docs)],{type:'application/json'}));l.download='entrenos-'+hoy()+'.json';l.click();return}
@@ -155,46 +173,55 @@ const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function beep(hz=880,d=.18){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=hz;g.gain.value=.5;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 async function despierta(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
-function campos(){const t=$('#tt').value;$('#lr').hidden=$('#ld').hidden=t!=='EMOM';$('#wt').textContent=t==='EMOM'?'Ejercicio (mm:ss)':t==='AMRAP'?'Duración (mm:ss)':'Límite opcional (mm:ss)';$('#tw').value=t==='EMOM'?'0:40':t==='AMRAP'?'12:00':''}
+let L=[],V=1;
+const pon=v=>{V=Math.max(1,v);$('#vn').textContent=V};$('#vm').onclick=()=>pon(V-1);$('#vp').onclick=()=>pon(V+1);
+function visib(){const t=$('#tt').value,em=t==='EMOM';$('#lr').hidden=$('#ld').hidden=true;$('#lw').hidden=em;$('#lst').hidden=$('#add').hidden=$('#vu').hidden=!em;
+ $('#wt').textContent=t==='AMRAP'?'Duración (mm:ss)':'Límite opcional (mm:ss)'}
+function pintaL(){const em=$('#tt').value==='EMOM',c=(i,k,t)=>`<label>${t}<input data-l="${k}" value="${esc(L[i][k])}" placeholder="mm:ss"></label>`;
+ $('#lst').innerHTML=L.map((x,i)=>`<div class="c" data-c="${i}"><label>${i+1}. Ejercicio<select data-l="ej">${opts([...new Set([...ejs().map(e=>e.nombre),x.ej])],x.ej)}</select></label><div class="g" style="margin-top:8px">${em?c(i,'w','Ejercicio (tiempo)'):''}${c(i,'d','Descanso')}</div><button data-q="${i}">Quitar</button></div>`).join('');visib()}
+function campos(){const t=$('#tt').value;$('#tw').value=t==='EMOM'?'0:40':t==='AMRAP'?'12:00':'';pintaL()}
+$('#add').onclick=()=>{L.push({ej:ejs()[0].nombre,w:'0:40',d:'0:20'});ls('crono',L);pintaL()};
+const edita=e=>{const k=e.target.dataset.l;if(k){L[e.target.closest('[data-c]').dataset.c][k]=e.target.value;ls('crono',L)}};
+$('#lst').oninput=$('#lst').onchange=edita;
+$('#lst').onclick=e=>{const q=e.target.dataset.q;if(q===undefined)return;L.splice(+q,1);ls('crono',L);pintaL()};
 function reset(){if(T)clearInterval(T.id);T=null;res=null;try{wl&&wl.release()}catch(e){}$('#cfg').hidden=false;$('#tm').classList.remove('full');delete $('#tm').dataset.f;$('#sig').textContent='';$('#nx').hidden=true;$('#rs').textContent='Reiniciar';$('#fase').textContent='Listo';$('#reloj').textContent='0:00';$('#info').textContent='';$('#go').textContent='Empezar';$('#go').hidden=false;$('#mas').hidden=$('#fin').hidden=$('#usar').hidden=true}
-function fase(n,dur){T.fase=n;T.dur=dur;T.t0=Date.now();T.ult=null;$('#fase').textContent=n}
-const rutinas=()=>[...docs.filter(d=>d.tipo==='rutina'),SIM];
+function fase(n,dur){T.fase=n;T.dur=dur;T.t0=Date.now();T.ult=null;pinta()}
 const det=b=>[b.cant&&b.cant+' '+b.med,b.peso&&b.peso+' kg',b.series&&b.series+' series',b.mio&&'mi parte: '+b.mio].filter(Boolean).join(' · ');
-function pinta(){const B=T.R?T.R.bloques:[],em=T.tipo==='EMOM',j=em?T.i-1:T.k,b=B.length?B[j%B.length]:null;let t,s='';
- if(T.fase==='Prepárate'){t=T.fase;s=b?'Empiezas con '+b.ej+' '+det(b):''}
- else if(T.fase==='Descanso'){t='Descanso';const n=B.length&&B[T.i%B.length];s=n?'Después: '+n.ej+' '+det(n):''}
- else{t=b?b.ej:'Ejercicio';s=b?det(b):''}
- $('#fase').textContent=t;$('#sig').textContent=s;$('#tm').dataset.f=T.fase==='Ejercicio'?'w':'d'}
-$('#nx').onclick=()=>{if(!T||T.pausa||T.fase!=='Ejercicio')return;const el=(Date.now()-T.t0)/1000,len=T.R.bloques.length;T.parc[T.k]=mmss(el-T.last);T.last=el;T.k++;
- if(T.tipo==='For time'&&T.k>=len)return fin(el);if(T.tipo==='AMRAP'&&T.k%len===0)T.n++;tick()};
-function fin(el){clearInterval(T.id);const t=T.tipo;res={formato:t};
- if(T.R)Object.assign(res,{nombre:T.R.nombre,modo:T.R.modo,bloques:T.R.bloques.map((b,j)=>({...b,tiempo:t==='For time'?T.parc[j]||'':''}))});
- $('#nx').hidden=true;$('#sig').textContent=t==='For time'?T.parc.map((p,j)=>T.R.bloques[j].ej+' '+p).join(' · '):'';delete $('#tm').dataset.f;
+function pinta(){const B=T.R||[],j=T.tipo==='EMOM'?T.i-1:T.k,b=B.length?B[j%B.length]:null;let t,x='';
+ if(T.fase==='Prepárate'){t=T.fase;x=b?'Empiezas con '+b.ej:''}
+ else if(T.fase==='Descanso'||T.hasta){t='Descanso';const n=B.length&&B[(T.hasta?T.k:T.i)%B.length];x=n?'Después: '+n.ej:''}
+ else t=b?b.ej:'Ejercicio';
+ $('#fase').textContent=t;$('#sig').textContent=x;$('#tm').dataset.f=t===(b?b.ej:'Ejercicio')?'w':'d';$('#nx').hidden=!B.length||T.tipo==='EMOM'||T.fase!=='Ejercicio'||!!T.hasta}
+$('#nx').onclick=()=>{if(!T||T.pausa||T.hasta||T.fase!=='Ejercicio')return;const el=(Date.now()-T.t0)/1000,n=T.R.length,b=T.R[T.k%n];T.parc[T.k]=mmss(el-T.last);T.last=el;T.k++;
+ if(T.tipo==='For time'&&T.k>=n)return fin(el);if(T.tipo==='AMRAP'&&T.k%n===0)T.n++;if(b.d){T.hasta=el+b.d;T.ult=null}tick()};
+function bloque(x,t){const e=ejs().find(y=>y.nombre===x.ej);return{ej:x.ej,med:e?e.med:'repeticiones',rest:x.d?mmss(x.d):'',tiempo:t||''}}
+function fin(el){clearInterval(T.id);const t=T.tipo,R=T.R;res={formato:t};
+ if(R)res.bloques=t==='For time'?R.map((x,j)=>bloque(x,T.parc[j])):R.slice(0,T.base).map(x=>bloque(x));
+ $('#nx').hidden=true;$('#sig').textContent=R&&t==='For time'?T.parc.map((p,j)=>R[j].ej+' '+p).join(' · '):'';delete $('#tm').dataset.f;
  if(t==='For time'){res.total=mmss(el);res.cap=T.w?mmss(T.w):''}
  if(t==='AMRAP'){res.total=res.cap=mmss(el);res.rondas=String(T.n)}
- if(t==='EMOM'){res.trabajo=mmss(T.w);res.desc=mmss(T.d);res.rondas=String(el===undefined?T.r:T.i);res.total=mmss(el===undefined?T.r*T.w+(T.r-1)*T.d:(T.i-1)*(T.w+T.d)+(T.fase==='Descanso'?T.w:0)+el)}
+ if(t==='EMOM'){const x=R?R[0]:T;res.trabajo=mmss(x.w);res.desc=mmss(x.d);res.rondas=String(el===undefined?T.r:T.i);res.total=mmss(T.acum+(el||0))}
  beep(1320,1);$('#fase').textContent='Terminado';$('#go').hidden=true;$('#mas').hidden=$('#fin').hidden=true;$('#usar').hidden=false;T=null;try{wl&&wl.release()}catch(e){}}
-function tick(){if(!T||T.pausa)return;const el=(Date.now()-T.t0)/1000,q=T.dur?Math.max(0,T.dur-el):null,prep=T.fase==='Prepárate';
- $('#reloj').textContent=mmss(q===null?el:Math.ceil(q));
- pinta();$('#info').textContent=T.tipo==='EMOM'?'Ronda '+T.i+' de '+T.r:T.tipo==='AMRAP'?'Rondas completadas: '+T.n:T.w?'Límite '+mmss(T.w):'';
- if(q===null)return;const s=Math.ceil(q);if(s<=5&&s>0&&s!==T.ult){T.ult=s;beep()}
- if(q>0)return;
- if(prep){beep(1320,.6);fase('Ejercicio',T.tipo==='For time'?T.w:T.w);$('#fin').hidden=false;$('#mas').hidden=T.tipo!=='AMRAP'||!!T.R;$('#nx').hidden=!T.R||T.tipo==='EMOM';return}
- if(T.tipo!=='EMOM')return fin(T.dur);
- if(T.fase==='Ejercicio'){if(T.i>=T.r)return fin();beep(1320,.6);if(T.d)return fase('Descanso',T.d)}else beep(1320,.6);
- T.i++;fase('Ejercicio',T.w)}
-$('#tt').onchange=()=>{campos();reset()};
-$('#go').onclick=()=>{audio();if(!T){const tipo=$('#tt').value,w=Math.round(seg($('#tw').value)),d=Math.round(seg($('#td').value)),r=parseInt($('#tr').value)||0;
-  if(tipo!=='For time'&&!w||tipo==='EMOM'&&r<1){$('#info').textContent='Indica el tiempo y las rondas.';return}
-  reset();const R=rutinas().find(x=>x.id===$('#rt').value);T={tipo,w,d,r,i:1,n:0,k:0,last:0,parc:[],R:R&&R.bloques.length?R:null};$('#cfg').hidden=true;$('#tm').classList.add('full');$('#rs').textContent='Salir';fase('Prepárate',5);T.id=setInterval(tick,100);$('#go').textContent='Pausa';despierta();tick()}
+function tick(){if(!T||T.pausa)return;const el=(Date.now()-T.t0)/1000,q=T.dur?Math.max(0,T.dur-el):null,prep=T.fase==='Prepárate',em=T.tipo==='EMOM';
+ if(T.hasta&&el>=T.hasta){T.hasta=0;T.last=el;T.ult=null;beep(1320,.6)}
+ $('#reloj').textContent=mmss(T.hasta?Math.ceil(T.hasta-el):q===null?el:Math.ceil(q));
+ pinta();$('#info').textContent=em?(T.R?'Intervalo ':'Ronda ')+T.i+' de '+T.r:T.tipo==='AMRAP'?'Rondas completadas: '+T.n:T.w?'Límite '+mmss(T.w):'';
+ const s=Math.ceil(T.hasta?T.hasta-el:q===null?0:q);if(s<=5&&s>0&&s!==T.ult){T.ult=s;beep()}
+ if(q===null||q>0)return;
+ if(prep){beep(1320,.6);fase('Ejercicio',em&&T.R?T.R[0].w:T.w);$('#fin').hidden=false;$('#mas').hidden=T.tipo!=='AMRAP'||!!T.R;return}
+ if(!em)return fin(T.dur);
+ T.acum+=T.dur;const x=T.R?T.R[T.i-1]:T;
+ if(T.fase==='Ejercicio'){if(T.i>=T.r)return fin();beep(1320,.6);if(x.d)return fase('Descanso',x.d)}else beep(1320,.6);
+ T.i++;fase('Ejercicio',T.R?T.R[T.i-1].w:T.w)}
+$('#tt').onchange=()=>{reset();campos()};
+$('#go').onclick=()=>{audio();if(!T){const tipo=$('#tt').value,em=tipo==='EMOM',S=v=>Math.round(seg(v)),w=S($('#tw').value),d=S($('#td').value),v=em?V:1,l=(em?L:[]).map(x=>({ej:x.ej,w:S(x.w),d:S(x.d)})),n=l.length;
+  if(tipo==='AMRAP'&&!w||em&&(!n||l.some(x=>!x.w))){$('#info').textContent=em?'Añade ejercicios con su tiempo.':'Indica la duración.';return}
+  const R=n?(tipo==='AMRAP'?l:Array.from({length:Math.max(1,v)},()=>l).flat()):null;
+  reset();T={tipo,w,d,r:em&&R?R.length:v,i:1,n:0,k:0,last:0,parc:[],acum:0,hasta:0,base:n,R};$('#cfg').hidden=true;$('#tm').classList.add('full');$('#rs').textContent='Salir';fase('Prepárate',5);T.id=setInterval(tick,100);$('#go').textContent='Pausa';despierta();tick()}
  else if(T.pausa){T.t0+=Date.now()-T.pausa;T.pausa=0;$('#go').textContent='Pausa';despierta()}else{T.pausa=Date.now();$('#go').textContent='Seguir'}};
 $('#mas').onclick=()=>{if(T&&!T.pausa){T.n++;tick()}};
 $('#fin').onclick=()=>{if(T)fin(((T.pausa||Date.now())-T.t0)/1000+0)};
 $('#rs').onclick=e=>{const b=e.target;if(T&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para salir';setTimeout(()=>{delete b.dataset.ok;if(T)b.textContent='Salir'},3000);return}delete b.dataset.ok;reset()};
-const nr=e=>{const R=rutinas().find(x=>x.id===$('#rt').value);if(!R)return;
- if(e&&e.target.id==='rt'&&['For time','AMRAP','EMOM'].includes(R.formato)){$('#tt').value=R.formato;campos()}
- const t=$('#tt').value;if(t==='EMOM'){$('#tr').value=R.rondas||R.bloques.length;if(R.trabajo)$('#tw').value=R.trabajo;if(R.desc)$('#td').value=R.desc}else if(R.cap&&R.formato===t)$('#tw').value=R.cap};
-$('#rt').onchange=nr;$('#tt').addEventListener('change',nr);
 $('#son').onclick=()=>{audio();beep()};
 $('#usar').onclick=()=>{Object.assign(f,res);delete f.id;f.tipo='entreno';f.fecha=hoy();reset();ls('borrador',f);ir('reg')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T){audio();despierta()}});
@@ -215,16 +242,25 @@ $('#leer').onclick=async()=>{const t=$('#resp').value;$('#log').textContent='';
   if(r&&r.bloques.length){const c=burbuja([r.nombre,r.formato,...r.bloques.map(k=>'• '+k.ej+' — '+det(k)),r.notas].filter(Boolean).join('\n'));
    const g=document.createElement('button');g.className='p';g.textContent='Guardar rutina';g.style.display='block';g.onclick=()=>guardaIA(r,g);c.append(g)}
  }catch(e){burbuja('No reconozco la respuesta. Copia el bloque de código completo y vuelve a pegarlo.')}};
-function muestra(t){tab=t;msg('');render();scrollTo(0,0);const m=document.querySelector('main');if(m.animate)m.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}
+let base=JSON.stringify(vacio());
+const pendiente=()=>tab==='reg'&&JSON.stringify(f)!==base||tab==='crono'&&$('#tt').value==='EMOM'&&L.length>0;
+function limpiar(t){if(t==='reg'){f=vacio();base=JSON.stringify(f);ls('borrador',f)}
+ if(t==='crono'){reset();L=[];pon(1);$('#tt').value='For time';campos()}
+ if(t==='chat'){$('#q').value=$('#resp').value=$('#pr').value='';$('#pr').hidden=true;$('#log').textContent=''}
+ if(t==='rutina')filtro.clear()}
+function preguntar(){const d=document.createElement('div');d.id='dlg';d.setAttribute('role','dialog');d.innerHTML='<div class="c"><h2>¿Salir sin guardar?</h2><p class="m">Los cambios no se guardarán.</p><div class="r"><button class="p">Seguir editando</button><button>Salir</button></div></div>';document.body.append(d);
+ const[seguir,fuera]=d.querySelectorAll('button');seguir.onclick=()=>{d.remove();history.pushState({t:tab},'')};fuera.onclick=()=>{d.remove();muestra('inicio')}}
+function muestra(t){if(t!==tab)limpiar(tab);tab=t;abierto=false;marcadas=null;msg('');render();scrollTo(0,0);const m=document.querySelector('main');if(m.animate)m.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}
 function ir(t){if(t===tab)return;const enInicio=!history.state||history.state.t==='inicio';
  if(t==='inicio'){if(!enInicio)return history.back()}else history[enInicio?'pushState':'replaceState']({t},'');muestra(t)}
-function aviso(x){$('#av')?.remove();const d=document.createElement('div');d.id='av';d.setAttribute('role','status');d.textContent=x;document.body.append(d);setTimeout(()=>d.remove(),2500)}
+function aviso(x,arriba){$('#av')?.remove();const d=document.createElement('div');if(arriba){d.style.top='calc(12px + env(safe-area-inset-top,0px))';d.style.bottom='auto'}d.id='av';d.setAttribute('role','status');d.textContent=x;document.body.append(d);setTimeout(()=>d.remove(),2500)}
 history.replaceState({t:'inicio'},'');
 $('#tm').addEventListener('click',()=>{if(T&&!history.state?.g)history.pushState({t:'crono',g:1},'')});
 addEventListener('popstate',e=>{const t=e.state?.t||'inicio';
+ const marcha=!!T;
  if(T){if(t==='crono'&&!e.state.g)return aviso('Pulsa atrás otra vez para salir del temporizador');reset()}
  if(t!=='inicio')return history.back();
- if(tab!=='inicio'){reset();$('#av')?.remove();muestra('inicio')}});
+ if(tab!=='inicio'){$('#av')?.remove();if(!marcha&&pendiente())return preguntar();muestra('inicio')}});
 campos();
 render();
 (async()=>{try{const c=window.claude,db=c&&await c.use('db'),u=c&&await c.use('user');
