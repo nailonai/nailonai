@@ -37,6 +37,8 @@ h1{border:0}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 20px}
 .tiles button{height:104px;border:2px solid var(--ac);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:14px;font-size:1.1rem}
 .tiles span{width:30px;height:30px;border-radius:6px;background:var(--ac)}
+.tiles span{display:flex;align-items:center;justify-content:center;width:36px;height:36px}
+#av{position:fixed;left:16px;right:16px;bottom:80px;z-index:30;background:#f4f4f0;color:#17191c;border-radius:6px;padding:14px;text-align:center}
 </style></head><body>
 <main><h1>NailoNai</h1><div id="msg" class="m" role="status">Cargando tus datos…</div><div id="v"></div>
 <section id="tm" hidden><h2>Temporizador</h2>
@@ -90,7 +92,7 @@ function reg(){const F=f.formato,pair=f.modo!=='Individual';
  <div class="r" data-i="${i}"><button data-a="up" aria-label="Subir">↑</button><button data-a="down" aria-label="Bajar">↓</button><button data-a="dup">Duplicar</button><button data-a="quitar">Quitar</button></div></div>`).join('')||'<p class="m">Añade el primer ejercicio, o abre una rutina en la pestaña Rutinas.</p>'}
  <button data-a="add">+ Añadir ejercicio</button>
  <label style="margin-top:10px">Notas y sensaciones<textarea data-k="notas" rows="3">${esc(f.notas)}</textarea></label>
- <div class="r"><button class="p" data-a="entreno">Guardar entreno</button><button data-a="rutina">Guardar como rutina</button><button data-a="limpiar">Vaciar</button></div>`}
+ <div class="r"><button class="p" data-a="rutina">Guardar como rutina</button><button data-a="limpiar">Vaciar</button></div>`}
 const card=d=>`<div class="c" data-id="${esc(d.id)}"><b>${esc(d.nombre||'Sin nombre')}</b><br><small>${esc([d.tipo==='entreno'?d.fecha:'',d.formato,d.modo,d.total].filter(Boolean).join(' · '))}</small>
  <details><summary>Ver detalle</summary>${d.bloques.map(b=>`<div>${esc([b.ej,b.cant&&b.cant+' '+b.med,b.peso&&b.peso+' kg',b.series&&b.series+' series',b.tiempo,b.rest&&'desc. '+b.rest,b.mio&&'mi parte: '+b.mio].filter(Boolean).join(' · '))}</div>`).join('')}
  <small>${esc([d.cat!=='Sin categoría'&&d.cat,d.comp,d.cap&&'duración/límite '+d.cap,d.rondas&&d.rondas+' rondas',d.extra&&'+'+d.extra+' reps',d.trabajo&&'trabajo '+d.trabajo,d.desc&&'descanso '+d.desc,d.rpe!=='-'&&d.rpe&&'esfuerzo '+d.rpe,d.notas].filter(Boolean).join(' · '))}</small></details>
@@ -104,17 +106,23 @@ function lista(t){const l=docs.filter(d=>d.tipo===t).sort((a,b)=>String(b.fecha|
 function ej(){return `<h2>Mis ejercicios</h2><div class="g"><label class="w">Nombre<input id="en"></label><label class="w">Se mide en<select id="em">${opts(MED)}</select></label></div><button class="p" data-a="nuevo">Crear ejercicio</button>
  ${docs.filter(d=>d.tipo==='ejercicio').map(e=>`<div class="c" data-id="${esc(e.id)}"><b>${esc(e.nombre)}</b> <small>${esc(e.med)}</small><div class="r"><button data-a="borrar">Borrar</button></div></div>`).join('')}
  <p class="m">Ya incluidos: ${BASE.map(b=>b[0]).join(', ')}.</p><h2>Copia de seguridad</h2><div class="r"><button data-a="copia">Copiar mis datos</button><button data-a="bajar">Descargar archivo</button></div><label>Para restaurar, pega aquí la copia<textarea id="bk" rows="4"></textarea></label><div class="r"><button data-a="restaurar">Restaurar</button></div>`}
+const svg=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#17191c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICO={reg:svg('M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4M13.5 6.5l4 4M16 19h6M19 16v6'),
+rutina:svg('M8 7h8a2 2 0 0 1 2 2v12l-6-3-6 3V9a2 2 0 0 1 2-2M11 3h7a2 2 0 0 1 2 2v11'),
+crono:svg('M5 13a7 7 0 1 0 14 0a7 7 0 0 0-14 0M12 10v3h2M9 3h6M12 3v3'),
+chat:svg('M10 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 15l1 2.5 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z'),
+ej:svg('M2 12h2M20 12h2M7 12h10M4 8h3v8H4zM17 8h3v8h-3z')};
 function inicio(){const l=docs.filter(d=>d.tipo==='rutina').slice(0,3);
- return `<div class="tiles">${[['reg','Registrar'],['rutina','Rutinas'],['crono','Crono'],['entreno','Historial'],['chat','Entrenador IA'],['ej','Ejercicios']].map(([k,t])=>`<button data-t="${k}"><span></span>${t}</button>`).join('')}</div><h2>Tus rutinas</h2>${(l.length?l:[SIM]).map(card).join('')}`}
+ return `<div class="tiles">${[['reg','Registrar'],['rutina','Rutinas'],['crono','Crono'],['chat','Entrenador IA'],['ej','Ejercicios']].map(([k,t])=>`<button data-t="${k}"><span>${ICO[k]}</span>${t}</button>`).join('')}</div><h2>Tus rutinas</h2>${(l.length?l:[SIM]).map(card).join('')}`}
 function render(){$('#tm').hidden=tab!=='crono';if(tab==='crono'){const s=$('#rt'),v=s.value;s.innerHTML='<option value="">Sin rutina</option>'+[...docs.filter(d=>d.tipo==='rutina'),SIM].map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)}</option>`).join('');s.value=v;if(s.selectedIndex<0)s.value=''}$('#ch').hidden=tab!=='chat';$('#v').innerHTML=tab==='crono'||tab==='chat'?'':tab==='inicio'?inicio():tab==='reg'?reg():tab==='ej'?ej():lista(tab);
- $('#nav').innerHTML='<button data-t="inicio">Inicio</button>'}
+ $('#nav').hidden=tab==='inicio';$('#nav').innerHTML='<button data-t="inicio">Inicio</button>'}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k,b=t.dataset.b;
  if(k)f[k]=t.value;else if(b)f.bloques[t.closest('[data-i]').dataset.i][b]=t.value;else return;ls('borrador',f)});
 document.addEventListener('change',e=>{const t=e.target,b=t.dataset.b;
  if(b==='ej'){const x=ejs().find(x=>x.nombre===t.value);if(x)f.bloques[t.closest('[data-i]').dataset.i].med=x.med}
  if(b==='ej'||b==='med'||['formato','modo'].includes(t.dataset.k)){ls('borrador',f);render()}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
- if(t.dataset.t){tab=t.dataset.t;msg('');render();scrollTo(0,0);return}
+ if(t.dataset.t){ir(t.dataset.t);return}
  const a=t.dataset.a,i=+t.closest('[data-i]')?.dataset.i,id=t.closest('[data-id]')?.dataset.id,B=f.bloques;
  if((a==='borrar'||a==='limpiar'||a==='repetir'&&f.bloques.length||a==='editar'&&f.bloques.length)&&!t.dataset.ok){t.dataset.ok=1;t.textContent=a==='borrar'?'Toca otra vez para borrar':'Toca otra vez (se vacía el borrador)';return}
  if(a==='add'){const x=ejs()[0];B.push({ej:x.nombre,med:x.med})}
@@ -131,7 +139,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(a==='entreno')f=vacio();ls('borrador',f);render();msg(a==='rutina'?'Rutina guardada.':'Entreno guardado en el historial.');return}
  else if(a==='repetir'||a==='editar'){const d=JSON.parse(JSON.stringify(id==='sim'?SIM:docs.find(x=>x.id===id)));
   if(a==='repetir'){delete d.id;d.tipo='entreno';d.fecha=hoy();['total','rondas','extra','notas','rpe'].forEach(k=>{if(!(k==='rondas'&&d.formato!=='AMRAP'))delete d[k]});d.bloques.forEach(b=>delete b.tiempo)}
-  f=d;tab='reg';scrollTo(0,0)}
+  f=d;ir('reg')}
  else if(a==='borrar'){await del(id);return}
  else if(a==='copia'){await copiar(JSON.stringify(docs),$('#bk'));return}
  else if(a==='bajar'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(docs)],{type:'application/json'}));l.download='entrenos-'+hoy()+'.json';l.click();return}
@@ -188,7 +196,7 @@ const nr=e=>{const R=rutinas().find(x=>x.id===$('#rt').value);if(!R)return;
  const t=$('#tt').value;if(t==='EMOM'){$('#tr').value=R.rondas||R.bloques.length;if(R.trabajo)$('#tw').value=R.trabajo;if(R.desc)$('#td').value=R.desc}else if(R.cap&&R.formato===t)$('#tw').value=R.cap};
 $('#rt').onchange=nr;$('#tt').addEventListener('change',nr);
 $('#son').onclick=()=>{audio();beep()};
-$('#usar').onclick=()=>{Object.assign(f,res);delete f.id;f.tipo='entreno';f.fecha=hoy();reset();ls('borrador',f);tab='reg';render();scrollTo(0,0)};
+$('#usar').onclick=()=>{Object.assign(f,res);delete f.id;f.tipo='entreno';f.fecha=hoy();reset();ls('borrador',f);ir('reg')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T){audio();despierta()}});
 const INS=()=>`Eres un entrenador de Hyrox dentro de una app. Responde SOLO con un bloque de código que contenga este JSON: {"respuesta":"texto breve en español","rutina":null o {"nombre","formato":"For time|AMRAP|EMOM|Intervalos|Series de fuerza|Libre","modo":"Individual|Parejas|Relevos","rondas","cap","trabajo","desc","notas","bloques":[{"ej","med":"metros|repeticiones|calorías|tiempo","cant","peso","series","rest","mio"}]},"guardar":true o false}.
 Valores como texto; tiempos en mm:ss; peso solo el número en kg; omite lo que no aplique. cap es la duración del AMRAP o el límite del For time. En EMOM cada bloque es un intervalo y rondas es el total de intervalos. Con varias rondas en For time, repite los bloques en orden.
@@ -207,6 +215,16 @@ $('#leer').onclick=async()=>{const t=$('#resp').value;$('#log').textContent='';
   if(r&&r.bloques.length){const c=burbuja([r.nombre,r.formato,...r.bloques.map(k=>'• '+k.ej+' — '+det(k)),r.notas].filter(Boolean).join('\n'));
    const g=document.createElement('button');g.className='p';g.textContent='Guardar rutina';g.style.display='block';g.onclick=()=>guardaIA(r,g);c.append(g)}
  }catch(e){burbuja('No reconozco la respuesta. Copia el bloque de código completo y vuelve a pegarlo.')}};
+function muestra(t){tab=t;msg('');render();scrollTo(0,0);const m=document.querySelector('main');if(m.animate)m.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}
+function ir(t){if(t===tab)return;const enInicio=!history.state||history.state.t==='inicio';
+ if(t==='inicio'){if(!enInicio)return history.back()}else history[enInicio?'pushState':'replaceState']({t},'');muestra(t)}
+function aviso(x){$('#av')?.remove();const d=document.createElement('div');d.id='av';d.setAttribute('role','status');d.textContent=x;document.body.append(d);setTimeout(()=>d.remove(),2500)}
+history.replaceState({t:'inicio'},'');
+$('#tm').addEventListener('click',()=>{if(T&&!history.state?.g)history.pushState({t:'crono',g:1},'')});
+addEventListener('popstate',e=>{const t=e.state?.t||'inicio';
+ if(T){if(t==='crono'&&!e.state.g)return aviso('Pulsa atrás otra vez para salir del temporizador');reset()}
+ if(t!=='inicio')return history.back();
+ if(tab!=='inicio'){reset();$('#av')?.remove();muestra('inicio')}});
 campos();
 render();
 (async()=>{try{const c=window.claude,db=c&&await c.use('db'),u=c&&await c.use('user');
