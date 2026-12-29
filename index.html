@@ -52,8 +52,8 @@ h1{border:0}
 </style></head><body>
 <div id="quien"><h1>¿Qué entrenas?</h1><div class="g"><button data-u="nilo" style="border:2px solid #ffd21f">Hyrox</button><button data-u="dori" style="border:2px solid #e53935">Gym</button></div></div>
 <main><div id="cab"><h1>NailoNai</h1><nav id="nav"></nav></div><div id="msg" class="m" role="status">Cargando tus datos…</div><div id="v"></div>
-<section id="tm" hidden><h2>Temporizador</h2>
-<div id="cfg"><label>Tipo<select id="tt"><option>For time</option><option>AMRAP</option><option>EMOM</option></select></label>
+<section id="tm" hidden><h2>Crono EMOM</h2>
+<div id="cfg"><label hidden><select id="tt"><option>EMOM</option></select></label>
 <div class="g" style="margin-top:8px"><label id="lr">Rondas<input id="tr" inputmode="numeric" value="10"></label><label id="lw"><span id="wt"></span><input id="tw"></label><label id="ld">Descanso (mm:ss)<input id="td" value="0:20"></label></div><div id="lst"></div><button id="add">+ Añadir ejercicio</button><div id="vu" class="r" style="align-items:center">Vueltas <button id="vm" aria-label="Menos vueltas">−</button><b id="vn">1</b><button id="vp" aria-label="Más vueltas">+</button></div></div>
 <div class="c" style="text-align:center"><h2 id="fase">Listo</h2><div id="sig"></div><div id="reloj" style="font:700 min(26vw,8rem) 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums">0:00</div><div id="info" class="m"></div></div>
 <div class="r"><button class="p" id="go">Empezar</button><button class="p" id="nx" hidden>Siguiente ejercicio</button><button id="mas" hidden>+1 ronda</button><button id="fin" hidden>Terminar</button><button id="rs">Reiniciar</button><button id="usar" hidden>Pasar al registro</button><button id="son">Probar sonido</button></div>
@@ -189,7 +189,7 @@ crono:svg('M5 13a7 7 0 1 0 14 0a7 7 0 0 0-14 0M12 10v3h2M9 3h6M12 3v3'),
 chat:svg('M10 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 15l1 2.5 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z'),
 ej:svg('M2 12h2M20 12h2M7 12h10M4 8h3v8H4zM17 8h3v8h-3z')};
 function inicio(){const l=docs.filter(d=>d.tipo==='rutina').slice(0,3);
- return `<div class="tiles">${[['reg','Registrar'],['rutina','Rutinas'],['crono','Crono'],['entreno','Historial'],['chat','Entrenador IA'],['ej','Ejercicios']].filter(([k])=>k!=='chat'&&(U==='dori'||k!=='entreno')).map(([k,t])=>`<button data-t="${k}"><span>${ICO[k]}</span>${t}</button>`).join('')}</div>${U==='nilo'?cuenta():semana()}`}
+ return `<div class="tiles">${[['reg','Registrar'],['rutina','Rutinas'],['crono','Crono EMOM'],['entreno','Historial'],['chat','Entrenador IA'],['ej','Ejercicios']].filter(([k])=>k!=='chat'&&(U==='dori'||k!=='entreno')).map(([k,t])=>`<button data-t="${k}"><span>${ICO[k]}</span>${t}</button>`).join('')}</div>${U==='nilo'?cuenta():semana()}`}
 function render(){$('#tm').hidden=tab!=='crono';if(tab==='crono'&&!T)pintaL();$('#ch').hidden=tab!=='chat';$('#v').innerHTML=tab==='crono'||tab==='chat'?'':tab==='inicio'?inicio():tab==='reg'?reg():tab==='comp'?competiciones():tab==='ej'?ej():tab==='entreno'?historial():lista(tab);
  $('#nav').hidden=false;$('#nav').innerHTML=tab==='inicio'?`<button id="cambiar" style="border:2px solid var(--ac)">${U==='nilo'?'Hyrox':'Gym'} ⇄</button>`: '<button data-t="inicio" style="display:inline-flex;gap:8px;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--ac)" aria-hidden="true"><path d="M12 3 22 12H19V21H5V12H2Z"/></svg>Home</button>'}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k,b=t.dataset.b;
@@ -341,7 +341,7 @@ let base=JSON.stringify(vacio()),orig=null;
 function auto(){if(tab!=='reg'||JSON.stringify(f)===base||!(f.bloques.length||f.nombre||f.notas))return;f.bid=f.bid||uid();save({id:f.bid,tipo:'borrador',datos:JSON.parse(JSON.stringify(f))})}
 const pendiente=()=>tab==='reg'&&JSON.stringify(f)!==base||tab==='crono'&&$('#tt').value==='EMOM'&&L.length>0;
 function limpiar(t){if(!t)return;if(t==='comp')editComp=null;if(t==='reg'){f=vacio();base=JSON.stringify(f);orig=null}
- if(t==='crono'){reset();L=[];pon(1);$('#tt').value='For time';campos()}
+ if(t==='crono'){reset();L=[];pon(1);$('#tt').value='EMOM';campos()}
  if(t==='chat'){$('#q').value=$('#resp').value=$('#pr').value='';$('#pr').hidden=true;$('#log').textContent=''}
  if(t==='rutina')filtro.clear()}
 function preguntar(){const d=document.createElement('div');d.id='dlg';d.setAttribute('role','dialog');const r=tab==='reg';
