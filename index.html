@@ -145,10 +145,14 @@ function reg(){const hy=U==='nilo';
  <div class="r">${f.rep?'<button class="p" data-a="entreno">Guardar</button>':`${hy?'':'<button class="p" data-a="entreno">'+(f.id&&f.tipo==='entreno'?'Guardar cambios':'Guardar entreno')+'</button>'}<button class="p" data-a="rutina">${f.id&&f.tipo==='rutina'?'Guardar cambios':'Guardar como rutina'}</button><button data-a="limpiar">Vaciar</button>`}</div>`}
 const info=o=>[o.formato==='AMRAP'&&o.cap&&'duración '+o.cap,o.rondas&&o.rondas+' rondas',o.extra&&'+'+o.extra+' reps',o.trabajo&&'trabajo '+o.trabajo,o.desc&&'descanso '+o.desc].filter(Boolean).join(' · ');
 function fila(b){const u={metros:'m',repeticiones:'x','calorías':'cal'}[b.med]||'',q=b.cant?b.cant+u:'',x=[b.db,b.peso&&b.peso+' kg'+(b.db==='DB DB'?' por mancuerna':''),b.mio&&'mi parte: '+b.mio].filter(Boolean).join(' · ');
- return `<div style="display:grid;grid-template-columns:64px 1fr;gap:8px;padding:6px 0;align-items:baseline"><span style="color:var(--ac)">${esc(q)}</span><div><b style="font-size:1.1rem">${esc(b.ej)}</b>${x?` <small>· ${esc(x)}</small>`:''}</div></div>`}
+ return `<div style="display:grid;grid-template-columns:64px 1fr;gap:8px;padding:1px 0;line-height:1.2;align-items:baseline"><span style="color:var(--ac)">${esc(q)}</span><div><b style="font-size:1.1rem">${esc(b.ej)}</b>${x?` <small>· ${esc(x)}</small>`:''}</div></div>`}
 function detalle(d){const div=t=>`<div>${esc(t)}</div>`;
- if(U==='dori'||!(d.zonas||[]).length&&!(d.bloqs||[]).length)return d.bloques.map((b,i)=>U==='nilo'?fila(b):(b.ss&&d.bloques[i-1]?.ss!==b.ss?'<b>Superserie</b>':'')+div(linea(b))).join('')+(U==='nilo'?`<small>${esc(info(d))}</small>`:'');
- return [d,...d.zonas||[]].map((Z,k)=>(k&&Z.pausa?div('Descanso '+Z.pausa):'')+`<b>Zona ${k+1}</b>`+[Z,...Z.bloqs||[]].map((o,j)=>(j&&o.pausa?div('Descanso '+o.pausa):'')+`<div><i>${esc(['Bloque '+LETRA[j],o.formato,info(o)].filter(Boolean).join(' · '))}</i></div>`+d.bloques.filter(b=>clave(b)===k+'-'+j).map(fila).join('')).join('')).join('')}
+ if(U==='dori')return d.bloques.map((b,i)=>(b.ss&&d.bloques[i-1]?.ss!==b.ss?'<b>Superserie</b>':'')+div(linea(b))).join('');
+ const zonas=[d,...d.zonas||[]];
+ return zonas.map((Z,k)=>{const bl=[Z,...Z.bloqs||[]],cuerpo=bl.map((o,j)=>{const cab=[bl.length>1&&'Bloque '+LETRA[j],o.formato,info(o)].filter(Boolean).join(' · ');
+   return (j&&o.pausa?`<small>${esc('Descanso '+o.pausa)}</small>`:'')+`<div style="margin:4px 0 2px"><i>${esc(cab)}</i></div>`+d.bloques.filter(b=>clave(b)===k+'-'+j).map(fila).join('')}).join('');
+  if(zonas.length<2)return cuerpo;
+  return (k&&Z.pausa?`<small>${esc('Descanso '+Z.pausa)}</small>`:'')+`<div style="position:relative;border:1px solid var(--ac);border-radius:8px;padding:10px 10px 6px;margin:16px 0 6px"><span style="position:absolute;top:-10px;left:10px;background:var(--card);padding:0 6px;color:var(--ac)">Zona ${k+1}</span>${cuerpo}</div>`}).join('')}
 const DIA=864e5,dmy=x=>String(x).split('-').reverse().join('/'),comps=()=>docs.filter(d=>d.tipo==='competicion').sort((a,b)=>a.fecha.localeCompare(b.fecha));
 let editComp=null;
 function cuenta(){const c=comps().find(x=>x.fecha>=hoy()),n=c&&Math.round((Date.parse(c.fecha)-Date.parse(hoy()))/DIA);
