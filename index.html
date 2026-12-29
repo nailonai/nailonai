@@ -51,7 +51,7 @@ h1{border:0}
 #quien button{height:150px;font-size:1.6rem;background:var(--card)}
 </style></head><body>
 <div id="quien"><h1>¿Qué entrenas?</h1><div class="g"><button data-u="nilo" style="border:2px solid #ffd21f">Hyrox</button><button data-u="dori" style="border:2px solid #e53935">Gym</button></div></div>
-<main><div id="cab"><h1>NailoNai</h1><nav id="nav"></nav></div><div id="msg" class="m" role="status">Cargando tus datos…</div><div id="v"></div>
+<main><div id="cab"><h1 id="tit"></h1><nav id="nav"></nav></div><div id="msg" class="m" role="status">Cargando tus datos…</div><div id="v"></div>
 <section id="tm" hidden><h2>Crono EMOM</h2>
 <div id="cfg"><label hidden><select id="tt"><option>EMOM</option></select></label>
 <div class="g" style="margin-top:8px"><label id="lr">Rondas<input id="tr" inputmode="numeric" value="10"></label><label id="lw"><span id="wt"></span><input id="tw"></label><label id="ld">Descanso (mm:ss)<input id="td" value="0:20"></label></div><div id="lst"></div><button id="add">+ Añadir ejercicio</button><div id="vu" class="r" style="align-items:center">Vueltas <button id="vm" aria-label="Menos vueltas">−</button><b id="vn">1</b><button id="vp" aria-label="Más vueltas">+</button></div></div>
@@ -191,7 +191,7 @@ ej:svg('M2 12h2M20 12h2M7 12h10M4 8h3v8H4zM17 8h3v8h-3z')};
 function inicio(){const l=docs.filter(d=>d.tipo==='rutina').slice(0,3);
  return `<div class="tiles">${[['reg','Registrar'],['rutina','Rutinas'],['crono','Crono EMOM'],['entreno','Historial'],['chat','Entrenador IA'],['ej','Ejercicios']].filter(([k])=>k!=='chat'&&(U==='dori'||k!=='entreno')).map(([k,t])=>`<button data-t="${k}"><span>${ICO[k]}</span>${t}</button>`).join('')}</div>${U==='nilo'?cuenta():semana()}`}
 function render(){$('#tm').hidden=tab!=='crono';if(tab==='crono'&&!T)pintaL();$('#ch').hidden=tab!=='chat';$('#v').innerHTML=tab==='crono'||tab==='chat'?'':tab==='inicio'?inicio():tab==='reg'?reg():tab==='comp'?competiciones():tab==='ej'?ej():tab==='entreno'?historial():lista(tab);
- $('#nav').hidden=false;$('#nav').innerHTML=tab==='inicio'?`<button id="cambiar" style="border:2px solid var(--ac)">${U==='nilo'?'Hyrox':'Gym'} ⇄</button>`: '<button data-t="inicio" style="display:inline-flex;gap:8px;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--ac)" aria-hidden="true"><path d="M12 3 22 12H19V21H5V12H2Z"/></svg>Home</button>'}
+ const h2=$(tab==='crono'?'#tm h2':'#v h2');$('#tit').textContent=tab==='inicio'?(U==='nilo'?'Hyrox':'Gym'):h2?h2.textContent:'';if(tab!=='inicio'&&h2)h2.hidden=true;$('#nav').hidden=false;$('#nav').innerHTML=tab==='inicio'?`<button id="cambiar" aria-label="Cambiar entre Hyrox y Gym" style="border:2px solid var(--ac)">⇄</button>`: '<button data-t="inicio" style="display:inline-flex;gap:8px;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--ac)" aria-hidden="true"><path d="M12 3 22 12H19V21H5V12H2Z"/></svg>Home</button>'}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k,b=t.dataset.b;
  if(t.dataset.sser!==undefined){const c=t.closest('[data-ss]');f.bloques.forEach((x,i)=>{if(x.ss===c.dataset.ss){x.series=t.value;const h=c.querySelector(`[data-i="${i}"] [data-ps]`);if(h)h.innerHTML=pesos(x)}});auto();return}
  if(t.dataset.sres!==undefined){const ss=t.closest('[data-ss]').dataset.ss;f.bloques.forEach(x=>{if(x.ss===ss)x.rest=t.value});auto();return}
